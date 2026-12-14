@@ -1,16 +1,52 @@
-# React + Vite
+# QubitLabZ
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+An interactive quantum circuit playground built for the Quantum Learn-a-thon, **Track 7: Qubits and Circuit Generation**. Drag gates onto qubit wires and watch the circuit, the Bloch sphere and the measurement probabilities update together.
 
-Currently, two official plugins are available:
+**Live demo:** https://quantum-learnathon.vercel.app
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+![Bell state](docs/bell.png)
 
-## React Compiler
+## What it does
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Circuit builder:** drag-and-drop H, X, Y, Z, S, T, RX, RY, RZ and CNOT on 1 to 3 qubits, with an angle slider for rotation gates.
+- **Three synced views:** the circuit, a 3D Bloch sphere, and a live probability chart plus statevector table.
+- **Step-through:** scrub a slider to replay the circuit one gate at a time.
+- **Entanglement made visible:** for an entangled qubit the Bloch arrow shrinks toward the centre, because its reduced state is mixed.
+- **Phase made visible:** the phase presets show gates that change the arrow without changing the bars.
+- **Presets and lessons:** Superposition, Phase, Bell and GHZ states build themselves, and every gate has a plain-English caption.
+- **Unitary decomposition:** enter any 2x2 unitary (or pick a preset). It is split into Rz, Ry, Rz, then rewritten in IBM native gates (Rz and SX), with a check that multiplies the gates back and compares to the original.
 
-## Expanding the Oxlint configuration
+![Phase](docs/phase.png)
+![Decomposition](docs/decomp.png)
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## How it works
+
+- **Simulator:** a custom JavaScript statevector simulator (`src/sim.js`). Qubit 0 is the rightmost bit, the same convention as Qiskit.
+- **Bloch vector:** computed from the reduced density matrix of the chosen qubit, so it also works for entangled states.
+- **Decomposition:** `U = e^(i*alpha) Rz(beta) Ry(gamma) Rz(delta)`. Native form: `Rz(beta+pi) SX Rz(gamma+pi) SX Rz(delta)`, equal up to global phase.
+
+## Accuracy
+
+Results were compared with Qiskit's `Statevector` for the Bell state, and decompositions were multiplied back and compared with the original matrix (errors around 1e-16). [Keep this section only if your Qiskit check matched.]
+
+![Qiskit check](docs/qiskit.png)
+
+## Tech stack
+
+React, Vite, Three.js (Bloch sphere), Recharts (probability chart), deployed on Vercel.
+
+## Run locally
+
+```bash
+git clone https://github.com/noelvincent04/quantum-learnathon.git
+cd quantum-learnathon
+npm install
+npm run dev
+```
+
+## Team
+
+[Names and GitHub usernames of your teammates]
+
+All code was written during the event on 14 December 2026.
+[Add a line about AI-assisted coding here only if the organisers allow it.]
