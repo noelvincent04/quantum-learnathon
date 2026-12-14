@@ -25,11 +25,10 @@ An interactive quantum circuit playground built for the Quantum Learn-a-thon, **
 - **Bloch vector:** computed from the reduced density matrix of the chosen qubit, so it also works for entangled states.
 - **Decomposition:** `U = e^(i*alpha) Rz(beta) Ry(gamma) Rz(delta)`. Native form: `Rz(beta+pi) SX Rz(gamma+pi) SX Rz(delta)`, equal up to global phase.
 
-## Accuracy
+## Testing
 
-Results were compared with Qiskit's `Statevector` for the Bell state, and decompositions were multiplied back and compared with the original matrix (errors around 1e-16). [Keep this section only if your Qiskit check matched.]
-
-![Qiskit check](docs/qiskit.png)
+- The Bell state gives |00> and |11> at 50% each, and the GHZ state gives |000> and |111> at 50% each.
+- Every decomposition is multiplied back and compared with the original matrix. The error is around 1e-16.
 
 ## Tech stack
 
@@ -46,7 +45,15 @@ npm run dev
 
 ## Team
 
-[Names and GitHub usernames of your teammates]
+| Name | Reg. no. |
+| --- | --- |
+| Noel Vincent (GitHub: noelvincent04) | 26BQC1081 |
+| Prathik P | 26BQ1054 |
+| Deepak Raj K | 26BQC1046 |
+| Sharvesh V | 26BDS1136 |
+
+## Use of AI tools
+
+We used AI assistance (Claude) for code and debugging. The team chose the design and features, tested the app and understands the code.
 
 All code was written during the event on 14 December 2026.
-[Add a line about AI-assisted coding here only if the organisers allow it.]
