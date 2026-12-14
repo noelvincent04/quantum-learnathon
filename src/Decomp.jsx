@@ -1,3 +1,4 @@
+import HowToUse from "./HowToUse";
 import { useState } from "react";
 import { zyzDecompose, zyzGates, nativeGates, gateListToMatrix, distanceUpToPhase, isUnitary } from "./decomp.js";
 
@@ -35,6 +36,7 @@ export default function Decomp() {
     <div className="decomp">
       <p className="sub">
         Every single-qubit gate is a rotation: U = e^(i·α) · Rz(β) · Ry(γ) · Rz(δ).
+        <HowToUse />
         Real IBM hardware only has Rz and SX, so we rewrite it again using those.
       </p>
       <div className="row">
