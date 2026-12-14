@@ -1,122 +1,151 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useState } from "react";
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
+import { runCircuit, getProbabilities } from "./sim.js";
+import "./App.css";
 
-function App() {
-  const [count, setCount] = useState(0)
+const GATES = ["H", "X", "Y", "Z", "S", "T", "RX", "RY", "RZ", "CNOT"];
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+function cellFor(g, q) {
+  if (g.gate === "CNOT") {
+    if (q === g.control) return "●";
+    if (q === g.target) return "⊕";
+    return "";
+  }
+  if (g.target === q) {
+    if (g.theta !== undefined) return g.gate + "(" + g.theta.toFixed(2) + ")";
+    return g.gate;
+  }
+  return "";
 }
 
-export default App
+function App() {
+  const [numQubits, setNumQubits] = useState(2);
+  const [gates, setGates] = useState([]);
+  const [theta, setTheta] = useState(1.57);
+
+  const state = runCircuit(numQubits, gates);
+  const probs = getProbabilities(state);
+
+  const chartData = [];
+  for (let i = 0; i < probs.length; i++) {
+    let label = i.toString(2);
+    while (label.length < numQubits) {
+      label = "0" + label;
+    }
+    chartData.push({ name: "|" + label + ">", prob: probs[i] });
+  }
+
+  const qubitList = [];
+  for (let q = 0; q < numQubits; q++) {
+    qubitList.push(q);
+  }
+
+  function addGate(name, qubit) {
+    if (!name) return;
+    const g = { gate: name, target: qubit };
+    if (name === "CNOT") {
+      if (numQubits < 2) return;
+      g.control = qubit;
+      g.target = (qubit + 1) % numQubits;
+    }
+    if (name === "RX" || name === "RY" || name === "RZ") {
+      g.theta = theta;
+    }
+    setGates(gates.concat([g]));
+  }
+
+  function removeGate(index) {
+    const copy = [];
+    for (let i = 0; i < gates.length; i++) {
+      if (i !== index) copy.push(gates[i]);
+    }
+    setGates(copy);
+  }
+
+  function changeQubits(n) {
+    setNumQubits(n);
+    setGates([]);
+  }
+
+  return (
+    <div className="app">
+      <h1>QubitLabZ</h1>
+      <p className="sub">Drag a gate onto a qubit wire. Click a gate in the circuit to remove it.</p>
+
+      <div className="row">
+        <span>Qubits:</span>
+        {[1, 2, 3].map((n) => (
+          <button key={n} className={n === numQubits ? "on" : ""} onClick={() => changeQubits(n)}>{n}</button>
+        ))}
+        <button onClick={() => setGates([])}>Clear circuit</button>
+      </div>
+
+      <div className="row">
+        {GATES.map((name) => (
+          <div
+            key={name}
+            className="gate palette"
+            draggable
+            onDragStart={(e) => e.dataTransfer.setData("gate", name)}
+            onClick={() => addGate(name, 0)}
+          >
+            {name}
+          </div>
+        ))}
+      </div>
+
+      <div className="row">
+        <span>Rotation angle: {theta.toFixed(2)} rad</span>
+        <input type="range" min="0" max="6.28" step="0.01" value={theta}
+          onChange={(e) => setTheta(parseFloat(e.target.value))} />
+      </div>
+
+      <div className="circuit">
+        {qubitList.map((q) => (
+          <div
+            key={q}
+            className="wire"
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={(e) => addGate(e.dataTransfer.getData("gate"), q)}
+          >
+            <span className="qlabel">q{q}</span>
+            <div className="line">
+              {gates.map((g, i) => (
+                <div key={i} className="slot" onClick={() => removeGate(i)}>
+                  {cellFor(g, q) !== "" ? <div className="gate">{cellFor(g, q)}</div> : null}
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <h3>Probabilities</h3>
+      <div style={{ width: "100%", height: 260 }}>
+        <ResponsiveContainer>
+          <BarChart data={chartData}>
+            <XAxis dataKey="name" stroke="#9ab" />
+            <YAxis domain={[0, 1]} stroke="#9ab" />
+            <Tooltip />
+            <Bar dataKey="prob" fill="#4fd1c5" isAnimationActive={false} />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+
+      <h3>Statevector</h3>
+      <table>
+        <tbody>
+          {state.map((a, i) => (
+            <tr key={i}>
+              <td>{chartData[i].name}</td>
+              <td>{a.re.toFixed(3)} + {a.im.toFixed(3)}i</td>
+              <td>{(probs[i] * 100).toFixed(1)}%</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export default App;
