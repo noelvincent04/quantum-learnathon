@@ -178,8 +178,8 @@ function App() {
           </section>
 
           <section className="card">
-            <h2>Lessons and presets</h2>
-            <Lessons gates={gates} shownCount={shownCount} onLoad={loadPreset} />
+            
+            <Lessons gates={gates} shownCount={shownCount} numQubits={numQubits}onLoad={loadPreset} />
           </section>
         </div>
 
