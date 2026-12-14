@@ -4,6 +4,7 @@ import { runCircuit, getProbabilities, getBlochVector } from "./sim.js";
 import BlochSphere from "./Blochsphere.jsx";
 import Decomp from "./Decomp.jsx";
 import Lessons from "./Lessons.jsx";
+import CursorFX from "./CursorFX.jsx";
 import "./App.css";
 
 const GATES = ["H", "X", "Y", "Z", "S", "T", "RX", "RY", "RZ", "CNOT"];
@@ -102,12 +103,12 @@ function App() {
 
   return (
     <div className="app">
+      <CursorFX />
       <header className="hero">
         <div>
           <h1>QubitLab<span>Z</span></h1>
           <p className="tag">Learn quantum circuits by playing: from gates, to the Bloch sphere, to real hardware gates.</p>
         </div>
-        <div className="badge">Track 7 · Qubits and Circuit Generation</div>
       </header>
 
       <div className="steps">

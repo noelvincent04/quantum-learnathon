@@ -16,7 +16,6 @@ body {
 .hero h1 { margin: 0; font-size: 44px; letter-spacing: -1px; }
 .hero h1 span { background: linear-gradient(90deg, #2dd4bf, #a78bfa); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .tag { margin: 4px 0 0; color: #9fb0c0; max-width: 620px; }
-.badge { border: 1px solid #334155; background: rgba(15, 23, 42, 0.7); padding: 8px 14px; border-radius: 999px; font-size: 13px; color: #99f6e4; }
 
 /* how-to strip */
 .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
@@ -88,3 +87,19 @@ td { padding: 6px 10px; border-bottom: 1px solid #1f2937; font-family: ui-monosp
   .hero h1 { font-size: 34px; }
   .mgrid { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* cursor effects */
+.cursor-glow { position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background: radial-gradient(480px circle at var(--mx, 50%) var(--my, 30%), rgba(45, 212, 191, 0.13), transparent 60%); }
+.cursor-ring { position: fixed; left: 0; top: 0; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%;
+  border: 1.5px solid rgba(45, 212, 191, 0.7); pointer-events: none; z-index: 50;
+  transform: translate(var(--rx, -100px), var(--ry, -100px)); transition: width .18s, height .18s, margin .18s, background .18s, border-color .18s; }
+.cursor-ring.big { width: 54px; height: 54px; margin: -27px 0 0 -27px; background: rgba(167, 139, 250, 0.14); border-color: rgba(167, 139, 250, 0.85); }
+.app { position: relative; z-index: 1; }
+.card { position: relative; transition: border-color .25s; }
+.card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .25s;
+  background: radial-gradient(280px circle at var(--cx, 50%) var(--cy, 50%), rgba(167, 139, 250, 0.16), transparent 70%); }
+.card:hover::before { opacity: 1; }
+.card:hover { border-color: rgba(45, 212, 191, 0.35); }
+@media (prefers-reduced-motion: reduce) { .cursor-glow, .cursor-ring { display: none; } }
+@media (pointer: coarse) { .cursor-glow, .cursor-ring { display: none; } }

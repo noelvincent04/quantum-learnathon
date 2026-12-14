@@ -96,6 +96,12 @@ function BlochSphere({ vec }) {
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableZoom = false;
     controls.enablePan = false;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 0.8;
+    const stopSpin = () => { controls.autoRotate = false; };
+    const startSpin = () => { controls.autoRotate = true; };
+    renderer.domElement.addEventListener("pointerenter", stopSpin);
+    renderer.domElement.addEventListener("pointerleave", startSpin);
 
     // the arrow glides toward its target instead of jumping
     const cur = new THREE.Vector3(0, 1, 0);
