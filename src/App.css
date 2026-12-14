@@ -12,3 +12,7 @@ button.on { background: #0d9488; }
 .slot { width: 64px; display: flex; justify-content: center; cursor: pointer; }
 table { border-collapse: collapse; }
 td { padding: 4px 14px; border-bottom: 1px solid #1f2937; font-family: monospace; }
+
+.bloch-row { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
+.bloch-info { font-family: monospace; }
+.bloch-info p { margin: 4px 0; }

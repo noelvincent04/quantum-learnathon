@@ -1,6 +1,8 @@
 // src/sim.js
 // Complex numbers are objects like { re: 0.5, im: 0 }
 // Qubit 0 is the rightmost bit (same as Qiskit). State index 3 = |11>
+import { runCircuit, getProbabilities, getBlochVector } from "./sim.js";
+import BlochSphere from "./Blochsphere.jsx";
 
 function c(re, im) { return { re: re, im: im }; }
 function cAdd(a, b) { return c(a.re + b.re, a.im + b.im); }

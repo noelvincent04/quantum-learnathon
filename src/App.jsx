@@ -22,10 +22,13 @@ function App() {
   const [numQubits, setNumQubits] = useState(2);
   const [gates, setGates] = useState([]);
   const [theta, setTheta] = useState(1.57);
-
+  const [selected, setSelected] = useState(0);
   const state = runCircuit(numQubits, gates);
   const probs = getProbabilities(state);
-
+  
+  const shownQubit = selected < numQubits ? selected : 0;
+  const vec = getBlochVector(state, numQubits, shownQubit);
+  const length = Math.sqrt(vec.x * vec.x + vec.y * vec.y + vec.z * vec.z);
   const chartData = [];
   for (let i = 0; i < probs.length; i++) {
     let label = i.toString(2);
@@ -65,6 +68,7 @@ function App() {
   function changeQubits(n) {
     setNumQubits(n);
     setGates([]);
+    setSelected(0);
   }
 
   return (
@@ -119,6 +123,27 @@ function App() {
           </div>
         ))}
       </div>
+<h3>Bloch sphere</h3>
+<div className="row">
+  <span>Show qubit:</span>
+  {qubitList.map((q) => (
+    <button key={q} className={q === shownQubit ? "on" : ""} onClick={() => setSelected(q)}>q{q}</button>
+  ))}
+</div>
+<div className="bloch-row">
+  <BlochSphere vec={vec} />
+  <div className="bloch-info">
+    <p>x = {vec.x.toFixed(3)}</p>
+    <p>y = {vec.y.toFixed(3)}</p>
+    <p>z = {vec.z.toFixed(3)}</p>
+    <p>Arrow length = {length.toFixed(3)}</p>
+    <p className="sub">
+      {length > 0.999
+        ? "Pure state: the arrow touches the sphere."
+        : "Arrow is inside the sphere: this qubit is entangled with another one."}
+    </p>
+  </div>
+</div>
 
       <h3>Probabilities</h3>
       <div style={{ width: "100%", height: 260 }}>
