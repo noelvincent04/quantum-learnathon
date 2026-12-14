@@ -14,39 +14,22 @@ const INFO = {
 };
 
 const PRESETS = [
-  {
-    name: "Superposition", n: 1,
-    gates: [{ gate: "H", target: 0 }],
-    text: "H on |0> gives 50% |0> and 50% |1>. The arrow lies on the equator.",
-  },
-  {
-    name: "Phase (H, Z)", n: 1,
-    gates: [{ gate: "H", target: 0 }, { gate: "Z", target: 0 }],
-    text: "The bars stay 50/50 after Z, but the arrow flips from |+> to |->. Phase is invisible in probabilities, but visible on the sphere.",
-  },
-  {
-    name: "Bell state", n: 2,
-    gates: [{ gate: "H", target: 0 }, { gate: "CNOT", control: 0, target: 1 }],
-    text: "H then CNOT gives (|00> + |11>)/sqrt2. Measure one qubit and you know the other. Each qubit's arrow shrinks to the centre: that is entanglement.",
-  },
-  {
-    name: "GHZ state", n: 3,
-    gates: [
-      { gate: "H", target: 0 },
-      { gate: "CNOT", control: 0, target: 1 },
-      { gate: "CNOT", control: 1, target: 2 },
-    ],
-    text: "Three qubits all entangled: (|000> + |111>)/sqrt2. Only the all-0 and all-1 outcomes are possible.",
-  },
+  { name: "Superposition", n: 1, gates: [{ gate: "H", target: 0 }],
+    text: "H on |0> gives 50% |0> and 50% |1>. The arrow lies on the equator." },
+  { name: "Phase (H, Z)", n: 1, gates: [{ gate: "H", target: 0 }, { gate: "Z", target: 0 }],
+    text: "The bars stay 50/50 after Z, but the arrow flips from |+> to |->. Phase is invisible in probabilities, but visible on the sphere." },
+  { name: "Bell state", n: 2, gates: [{ gate: "H", target: 0 }, { gate: "CNOT", control: 0, target: 1 }],
+    text: "H then CNOT gives (|00> + |11>)/sqrt2. Measure one qubit and you know the other. Each qubit's arrow shrinks to the centre: that is entanglement." },
+  { name: "GHZ state", n: 3,
+    gates: [{ gate: "H", target: 0 }, { gate: "CNOT", control: 0, target: 1 }, { gate: "CNOT", control: 1, target: 2 }],
+    text: "Three qubits all entangled: (|000> + |111>)/sqrt2. Only the all-0 and all-1 outcomes are possible." },
 ];
 
 export default function Lessons({ gates, shownCount, onLoad }) {
   const [note, setNote] = useState("");
   const last = shownCount > 0 ? gates[shownCount - 1] : null;
-
   return (
     <div className="lessons">
-      <h3>Lessons and presets</h3>
       <div className="row">
         {PRESETS.map((p) => (
           <button key={p.name} onClick={() => { onLoad(p.n, p.gates); setNote(p.text); }}>{p.name}</button>

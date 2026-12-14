@@ -2,6 +2,8 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 
+const SIZE = 340;
+
 function makeLabel(text, color) {
   const canvas = document.createElement("canvas");
   canvas.width = 128;
@@ -22,25 +24,40 @@ function makeLabel(text, color) {
 // Bloch (x, y, z) maps to three.js (x, z, -y), so Bloch z points up.
 function BlochSphere({ vec }) {
   const mountRef = useRef(null);
-  const arrowRef = useRef(null);
+  const targetRef = useRef({ x: 0, y: 1, z: 0 });
 
   useEffect(() => {
     const mount = mountRef.current;
-    const size = 320;
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
     camera.position.set(2.6, 1.6, 2.6);
     camera.lookAt(0, 0, 0);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setSize(size, size);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(SIZE, SIZE);
     mount.appendChild(renderer.domElement);
 
-    const sphere = new THREE.Mesh(
+    // soft glassy inner sphere
+    scene.add(new THREE.Mesh(
+      new THREE.SphereGeometry(0.99, 32, 24),
+      new THREE.MeshBasicMaterial({ color: 0x0e2a3a, transparent: true, opacity: 0.35 })
+    ));
+    // wireframe
+    scene.add(new THREE.Mesh(
       new THREE.SphereGeometry(1, 24, 16),
       new THREE.MeshBasicMaterial({ color: 0x4fd1c5, wireframe: true, transparent: true, opacity: 0.15 })
-    );
-    scene.add(sphere);
+    ));
+    // equator ring
+    const ringPts = [];
+    for (let i = 0; i <= 64; i++) {
+      const a = (i / 64) * Math.PI * 2;
+      ringPts.push(new THREE.Vector3(Math.cos(a), 0, Math.sin(a)));
+    }
+    scene.add(new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(ringPts),
+      new THREE.LineBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.55 })
+    ));
 
     function addAxis(x, y, z, color) {
       const points = [new THREE.Vector3(-x, -y, -z), new THREE.Vector3(x, y, z)];
@@ -67,15 +84,38 @@ function BlochSphere({ vec }) {
       new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 0), 1, 0xffd166, 0.2, 0.12
     );
     scene.add(arrow);
-    arrowRef.current = arrow;
+
+    // small dot shown when the arrow shrinks to nothing (entangled qubit)
+    const dot = new THREE.Mesh(
+      new THREE.SphereGeometry(0.05, 16, 12),
+      new THREE.MeshBasicMaterial({ color: 0xffd166 })
+    );
+    dot.visible = false;
+    scene.add(dot);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableZoom = false;
     controls.enablePan = false;
 
+    // the arrow glides toward its target instead of jumping
+    const cur = new THREE.Vector3(0, 1, 0);
     let frameId;
     function animate() {
       frameId = requestAnimationFrame(animate);
+      const t = targetRef.current;
+      cur.x += (t.x - cur.x) * 0.18;
+      cur.y += (t.y - cur.y) * 0.18;
+      cur.z += (t.z - cur.z) * 0.18;
+      const len = cur.length();
+      if (len < 0.03) {
+        arrow.visible = false;
+        dot.visible = true;
+      } else {
+        arrow.visible = true;
+        dot.visible = false;
+        arrow.setDirection(cur.clone().normalize());
+        arrow.setLength(len, Math.min(0.2, len * 0.6), 0.12);
+      }
       controls.update();
       renderer.render(scene, camera);
     }
@@ -90,22 +130,10 @@ function BlochSphere({ vec }) {
   }, []);
 
   useEffect(() => {
-    const arrow = arrowRef.current;
-    if (!arrow) return;
-    const x = vec.x;
-    const y = vec.z;
-    const z = -vec.y;
-    const len = Math.sqrt(x * x + y * y + z * z);
-    if (len < 0.001) {
-      arrow.visible = false;
-      return;
-    }
-    arrow.visible = true;
-    arrow.setDirection(new THREE.Vector3(x / len, y / len, z / len));
-    arrow.setLength(len, Math.min(0.2, len * 0.6), 0.12);
+    targetRef.current = { x: vec.x, y: vec.z, z: -vec.y };
   }, [vec.x, vec.y, vec.z]);
 
-  return <div ref={mountRef} style={{ width: 320, height: 320 }} />;
+  return <div ref={mountRef} style={{ width: SIZE, height: SIZE }} />;
 }
 
 export default BlochSphere;

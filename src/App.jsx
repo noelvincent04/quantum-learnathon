@@ -8,6 +8,14 @@ import "./App.css";
 
 const GATES = ["H", "X", "Y", "Z", "S", "T", "RX", "RY", "RZ", "CNOT"];
 
+function gateClass(name) {
+  if (name === "H") return "g-h";
+  if (name === "X" || name === "Y" || name === "Z") return "g-pauli";
+  if (name === "S" || name === "T") return "g-phase";
+  if (name === "CNOT") return "g-cnot";
+  return "g-rot";
+}
+
 function cellFor(g, q) {
   if (g.gate === "CNOT") {
     if (q === g.control) return "●";
@@ -19,6 +27,10 @@ function cellFor(g, q) {
     return g.gate;
   }
   return "";
+}
+
+function f3(v) {
+  return (Math.abs(v) < 0.0005 ? 0 : v).toFixed(3);
 }
 
 function App() {
@@ -90,113 +102,155 @@ function App() {
 
   return (
     <div className="app">
-      <h1>QubitLabZ</h1>
-      <p className="sub">Drag a gate onto a qubit wire. Click a gate in the circuit to remove it.</p>
+      <header className="hero">
+        <div>
+          <h1>QubitLab<span>Z</span></h1>
+          <p className="tag">Learn quantum circuits by playing: from gates, to the Bloch sphere, to real hardware gates.</p>
+        </div>
+        <div className="badge">Track 7 · Qubits and Circuit Generation</div>
+      </header>
 
-      <div className="row">
-        <span>Qubits:</span>
-        {[1, 2, 3].map((n) => (
-          <button key={n} className={n === numQubits ? "on" : ""} onClick={() => changeQubits(n)}>{n}</button>
-        ))}
-        <button onClick={() => { setGates([]); setStep(null); }}>Clear circuit</button>
+      <div className="steps">
+        <div className="stepcard"><b>1</b><span>Drag gates onto the qubit wires</span></div>
+        <div className="stepcard"><b>2</b><span>Watch the sphere and bars update live</span></div>
+        <div className="stepcard"><b>3</b><span>Break any gate into hardware gates</span></div>
       </div>
 
-      <div className="row">
-        {GATES.map((name) => (
-          <div
-            key={name}
-            className="gate palette"
-            draggable
-            onDragStart={(e) => e.dataTransfer.setData("gate", name)}
-            onClick={() => addGate(name, 0)}
-          >
-            {name}
-          </div>
-        ))}
-      </div>
+      <div className="main">
+        <div className="col">
+          <section className="card">
+            <h2>Circuit builder</h2>
+            <div className="row">
+              <span className="label">Qubits</span>
+              {[1, 2, 3].map((n) => (
+                <button key={n} className={n === numQubits ? "on" : ""} onClick={() => changeQubits(n)}>{n}</button>
+              ))}
+              <button onClick={() => { setGates([]); setStep(null); }}>Clear circuit</button>
+            </div>
 
-      <div className="row">
-        <span>Rotation angle: {theta.toFixed(2)} rad</span>
-        <input type="range" min="0" max="6.28" step="0.01" value={theta}
-          onChange={(e) => setTheta(parseFloat(e.target.value))} />
-      </div>
-
-      <div className="circuit">
-        {qubitList.map((q) => (
-          <div
-            key={q}
-            className="wire"
-            onDragOver={(e) => e.preventDefault()}
-            onDrop={(e) => addGate(e.dataTransfer.getData("gate"), q)}
-          >
-            <span className="qlabel">q{q}</span>
-            <div className="line">
-              {gates.map((g, i) => (
-                <div key={i} className={"slot" + (i >= shownCount ? " dim" : "")} onClick={() => removeGate(i)}>
-                  {cellFor(g, q) !== "" ? <div className="gate">{cellFor(g, q)}</div> : null}
+            <div className="row">
+              {GATES.map((name) => (
+                <div
+                  key={name}
+                  className={"gate palette " + gateClass(name)}
+                  draggable
+                  onDragStart={(e) => e.dataTransfer.setData("gate", name)}
+                  onClick={() => addGate(name, 0)}
+                >
+                  {name}
                 </div>
               ))}
             </div>
-          </div>
-        ))}
-      </div>
 
-      <div className="row">
-        <span>Step through: {shownCount} / {gates.length} gates applied</span>
-        <input type="range" min="0" max={gates.length} step="1" value={shownCount}
-          onChange={(e) => { const v = parseInt(e.target.value); setStep(v >= gates.length ? null : v); }} />
-      </div>
+            <div className="row">
+              <span className="label">Rotation angle: {theta.toFixed(2)} rad</span>
+              <input type="range" min="0" max="6.28" step="0.01" value={theta}
+                onChange={(e) => setTheta(parseFloat(e.target.value))} />
+            </div>
 
-      <Lessons gates={gates} shownCount={shownCount} onLoad={loadPreset} />
+            <div className="circuit">
+              {qubitList.map((q) => (
+                <div
+                  key={q}
+                  className="wire"
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={(e) => addGate(e.dataTransfer.getData("gate"), q)}
+                >
+                  <span className="qlabel">q{q}</span>
+                  <div className="line">
+                    {gates.map((g, i) => (
+                      <div key={i} className={"slot" + (i >= shownCount ? " dim" : "")} onClick={() => removeGate(i)}>
+                        {cellFor(g, q) !== "" ? <div className={"gate " + gateClass(g.gate)}>{cellFor(g, q)}</div> : null}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+              {gates.length === 0 && <p className="hint">Drag a gate here, or click one in the palette to add it to q0.</p>}
+            </div>
 
-      <h3>Bloch sphere</h3>
-      <div className="row">
-        <span>Show qubit:</span>
-        {qubitList.map((q) => (
-          <button key={q} className={q === shownQubit ? "on" : ""} onClick={() => setSelected(q)}>q{q}</button>
-        ))}
-      </div>
-      <div className="bloch-row">
-        <BlochSphere vec={vec} />
-        <div className="bloch-info">
-          <p>x = {vec.x.toFixed(3)}</p>
-          <p>y = {vec.y.toFixed(3)}</p>
-          <p>z = {vec.z.toFixed(3)}</p>
-          <p>Arrow length = {length.toFixed(3)}</p>
-          <p className="sub">
-            {length > 0.999
-              ? "Pure state: the arrow touches the sphere."
-              : "Arrow is inside the sphere: this qubit is entangled with another one."}
-          </p>
+            <div className="row">
+              <span className="label">Step through: {shownCount} / {gates.length} gates applied</span>
+              <input type="range" min="0" max={gates.length} step="1" value={shownCount}
+                onChange={(e) => { const v = parseInt(e.target.value); setStep(v >= gates.length ? null : v); }} />
+            </div>
+          </section>
+
+          <section className="card">
+            <h2>Lessons and presets</h2>
+            <Lessons gates={gates} shownCount={shownCount} onLoad={loadPreset} />
+          </section>
+        </div>
+
+        <div className="col">
+          <section className="card">
+            <h2>Bloch sphere</h2>
+            <div className="row">
+              <span className="label">Show qubit</span>
+              {qubitList.map((q) => (
+                <button key={q} className={q === shownQubit ? "on" : ""} onClick={() => setSelected(q)}>q{q}</button>
+              ))}
+            </div>
+            <div className="sphere-wrap">
+              <BlochSphere vec={vec} />
+            </div>
+            <div className="coords">
+              <div><i>x</i>{f3(vec.x)}</div>
+              <div><i>y</i>{f3(vec.y)}</div>
+              <div><i>z</i>{f3(vec.z)}</div>
+              <div><i>length</i>{f3(length)}</div>
+            </div>
+            <p className="note">
+              {length > 0.999
+                ? "Pure state: the arrow touches the sphere."
+                : "The arrow is inside the sphere: this qubit is entangled with another one."}
+            </p>
+            <p className="sub">Drag the sphere to rotate it.</p>
+          </section>
         </div>
       </div>
 
-      <h3>Probabilities</h3>
-      <div style={{ width: "100%", height: 260 }}>
-        <ResponsiveContainer>
-          <BarChart data={chartData}>
-            <XAxis dataKey="name" stroke="#9ab" />
-            <YAxis domain={[0, 1]} stroke="#9ab" />
-            <Tooltip />
-            <Bar dataKey="prob" fill="#4fd1c5" isAnimationActive={false} />
-          </BarChart>
-        </ResponsiveContainer>
+      <div className="main2">
+        <section className="card">
+          <h2>Measurement probabilities</h2>
+          <div style={{ width: "100%", height: 260 }}>
+            <ResponsiveContainer>
+              <BarChart data={chartData}>
+                <XAxis dataKey="name" stroke="#9ab" />
+                <YAxis domain={[0, 1]} stroke="#9ab" />
+                <Tooltip
+                  formatter={(v) => (v * 100).toFixed(1) + "%"}
+                  contentStyle={{ background: "#0f172a", border: "1px solid #334155", borderRadius: 8 }}
+                  cursor={{ fill: "rgba(79,209,197,0.08)" }}
+                />
+                <Bar dataKey="prob" fill="#4fd1c5" radius={[6, 6, 0, 0]} isAnimationActive={false} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </section>
+
+        <section className="card">
+          <h2>Statevector</h2>
+          <table>
+            <tbody>
+              {state.map((a, i) => (
+                <tr key={i}>
+                  <td>{chartData[i].name}</td>
+                  <td>{f3(a.re)} + {f3(a.im)}i</td>
+                  <td>{(probs[i] * 100).toFixed(1)}%</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
       </div>
 
-      <h3>Statevector</h3>
-      <table>
-        <tbody>
-          {state.map((a, i) => (
-            <tr key={i}>
-              <td>{chartData[i].name}</td>
-              <td>{a.re.toFixed(3)} + {a.im.toFixed(3)}i</td>
-              <td>{(probs[i] * 100).toFixed(1)}%</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <section className="card">
+        <h2>Unitary decomposition</h2>
+        <Decomp />
+      </section>
 
-      <Decomp />
+      <footer className="foot">Built during the Quantum Learn-a-thon · custom JavaScript statevector simulator · React + Three.js</footer>
     </div>
   );
 }
